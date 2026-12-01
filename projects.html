@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projects & Systems | Perwise Consulting</title>
+    <meta name="description" content="Études de cas architecturales. Découvrez les systèmes industriels et digitaux que nous déployons.">
+    
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300E5FF' stroke-width='2'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'></path></svg>">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: #080911; 
+            --text-primary: #F2F3F5;
+            --text-secondary: #8A8F98; 
+            --accent-cyan: #00E5FF; 
+            --accent-indigo: #5E6AD2; 
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden; 
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .ambient-glow {
+            position: absolute;
+            width: 80vw;
+            height: 60vh;
+            top: 10vh;
+            left: 10vw;
+            background: radial-gradient(ellipse at center, rgba(94, 106, 210, 0.15) 0%, transparent 70%);
+            filter: blur(100px);
+            z-index: -4;
+            pointer-events: none;
+        }
+
+        #hero-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -3;
+            pointer-events: none;
+            opacity: 1;
+        }
+
+        .canvas-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(ellipse at 50% 30%, rgba(8, 9, 17, 0.8) 0%, transparent 50%);
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        .glass-nav {
+            background: rgba(8, 9, 17, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .btn-linear {
+            background: linear-gradient(180deg, #6C7AEE 0%, #3B48A8 100%);
+            color: #ffffff;
+            font-weight: 500;
+            border-radius: 99px;
+            box-shadow: inset 0 1px 1px 0 rgba(255,255,255,0.4), 0 4px 15px rgba(77, 91, 206, 0.4);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .btn-linear:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(180deg, #7A87F0 0%, #4D5BCE 100%);
+            box-shadow: inset 0 1px 1px 0 rgba(255,255,255,0.6), 0 8px 25px rgba(77, 91, 206, 0.6);
+        }
+
+        .tracking-tighter-custom {
+            letter-spacing: -0.04em;
+        }
+
+        .mockup-container {
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(10, 12, 16, 0.8);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 40px 80px -20px rgba(0,0,0,0.8);
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up { animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+        .delay-1 { animation-delay: 0.1s; } .delay-2 { animation-delay: 0.2s; }
+        
+        .tech-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-family: monospace;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow"></div>
+    <canvas id="hero-canvas"></canvas>
+    <div class="canvas-overlay"></div>
+
+    <!-- Navigation minimaliste -->
+    <nav class="fixed top-0 w-full glass-nav z-50">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2 font-semibold text-lg tracking-tight text-white hover:opacity-80 transition-opacity">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+                PERWISE
+            </a>
+            <div class="hidden md:flex items-center gap-8 text-sm font-medium text-[var(--text-secondary)]">
+                <a href="capabilities.html" class="hover:text-white transition-colors">Capabilities</a>
+                <a href="#" class="hover:text-white transition-colors">Industries</a>
+                <a href="projects.html" class="text-white">Projects</a>
+                <a href="#" class="hover:text-white transition-colors">Firm</a>
+            </div>
+            <a href="#" class="btn-linear text-sm px-5 py-2">Initier un projet</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <main class="relative pt-40 pb-20 px-6 flex flex-col items-center">
+        <div class="max-w-4xl mx-auto text-center relative z-10">
+            <div class="animate-fade-up mb-8">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/5 bg-white/5 text-xs text-[var(--accent-cyan)] font-mono uppercase tracking-widest">
+                    [ ENGINEERING LOGS ]
+                </span>
+            </div>
+
+            <h1 class="animate-fade-up delay-1 text-4xl sm:text-6xl md:text-[72px] font-bold mb-6 tracking-tighter-custom text-white leading-[1.1]">
+                Deployed<br />
+                Systems.
+            </h1>
+            
+            <p class="animate-fade-up delay-2 text-base sm:text-lg text-[var(--text-secondary)] mb-10 max-w-2xl mx-auto leading-relaxed">
+                Études de cas architecturales. Des pipelines de données industrielles aux agents d'automatisation, voici les systèmes que nous concevons et déployons.
+            </p>
+        </div>
+    </main>
+
+    <!-- Projects List (CMS Ready Modular Structure) -->
+    <section class="max-w-7xl mx-auto px-6 pb-40 relative z-10 space-y-32">
+
+        <!-- ========================================== -->
+        <!-- PROJECT 1: Industrial Operations Europe  -->
+        <!-- ========================================== -->
+        <article class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-start animate-fade-up delay-2 border-t border-white/5 pt-16">
+            
+            <!-- Left: Technical Report -->
+            <div class="lg:col-span-5 flex flex-col gap-8">
+                <div>
+                    <div class="text-[var(--accent-cyan)] font-mono text-xs uppercase tracking-widest mb-3">Project_01 // Europe</div>
+                    <h2 class="text-2xl sm:text-3xl font-semibold text-white tracking-tight leading-tight mb-4">Real-Time Industrial Operations Monitoring & Data Unification System</h2>
+                    
+                    <h4 class="text-white font-medium text-sm mt-8 mb-2">Context</h4>
+                    <p class="text-[var(--text-secondary)] text-sm leading-relaxed">
+                        A mid-sized industrial company operating across multiple sites in Europe had no unified visibility over its operations. Data from machines, maintenance logs, and operational reporting were fragmented across Excel files, internal tools, and manual reporting systems. Decision-making was delayed and reactive instead of real-time.
+                    </p>
+
+                    <h4 class="text-white font-medium text-sm mt-6 mb-2">Problem</h4>
+                    <ul class="text-[var(--text-secondary)] text-sm leading-relaxed space-y-2 list-disc pl-4">
+                        <li>No centralized operational data layer</li>
+                        <li>Manual reporting processes (weekly/daily)</li>
+                        <li>Lack of real-time monitoring of production status</li>
+                        <li>Delayed incident detection across sites</li>
+                    </ul>
+
+                    <h4 class="text-white font-medium text-sm mt-6 mb-2">Outcome</h4>
+                    <ul class="text-[#27C93F] text-sm leading-relaxed space-y-2 list-disc pl-4">
+                        <li>Real-time visibility across multiple industrial sites</li>
+                        <li>Reduction of manual reporting processes</li>
+                        <li>Faster detection of operational anomalies</li>
+                        <li>Improved decision latency from days → minutes</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-[var(--text-secondary)] text-xs uppercase tracking-widest mb-3">Technical Stack</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="tech-badge">n8n</span>
+                        <span class="tech-badge">PostgreSQL</span>
+                        <span class="tech-badge">Python</span>
+                        <span class="tech-badge">LLM API</span>
+                        <span class="tech-badge">Docker</span>
+                        <span class="tech-badge">AWS</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: System Architecture Terminal -->
+            <div class="lg:col-span-7">
+                <div class="mockup-container rounded-xl p-6 sm:p-8 font-mono text-xs sm:text-sm">
+                    <div class="flex items-center gap-2 mb-8 opacity-50 border-b border-white/10 pb-4">
+                        <div class="w-3 h-3 rounded-full bg-[#FF5F56]"></div>
+                        <div class="w-3 h-3 rounded-full bg-[#FFBD2E]"></div>
+                        <div class="w-3 h-3 rounded-full bg-[#27C93F]"></div>
+                        <span class="ml-4 uppercase tracking-widest">Architecture_Topology</span>
+                    </div>
+                    
+                    <div class="flex flex-col items-center text-center space-y-3">
+                        <div class="w-full bg-white/5 border border-white/10 rounded py-3 text-white">
+                            Industrial Sources (Machines / Logs / APIs / Manual Inputs)
+                        </div>
+                        <div class="text-[var(--accent-cyan)]">↓</div>
+                        
+                        <div class="w-full bg-white/5 border border-white/10 rounded py-3 text-white">
+                            Data Ingestion Layer (n8n Workflows)
+                        </div>
+                        <div class="text-[var(--accent-cyan)]">↓</div>
+
+                        <div class="w-full bg-white/5 border border-white/10 rounded py-3 text-[var(--accent-indigo)] font-semibold shadow-[0_0_15px_rgba(94,106,210,0.2)]">
+                            Central Database (PostgreSQL)
+                        </div>
+                        <div class="text-[var(--accent-cyan)]">↓</div>
+
+                        <div class="w-full bg-white/5 border border-white/10 rounded py-3 text-white">
+                            Processing Layer (Python + Rules Engine)
+                        </div>
+                        <div class="text-[var(--accent-cyan)]">↓</div>
+
+                        <div class="w-full bg-white/5 border border-white/10 rounded py-3 text-[#27C93F]">
+                            AI Layer (Anomaly Detection + LLM Summarization)
+                        </div>
+                        <div class="text-[var(--accent-cyan)]">↓</div>
+
+                        <div class="w-full border border-[var(--accent-cyan)] bg-[var(--accent-cyan)]/5 rounded py-3 text-white shadow-[0_0_20px_rgba(0,229,255,0.1)]">
+                            Operations Dashboard (Real-Time Monitoring Interface)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- ========================================== -->
+        <!-- PROJECT 2: Admin Automation France       -->
+        <!-- ========================================== -->
+        <article class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-start animate-fade-up delay-2 border-t border-white/5 pt-16">
+            
+            <!-- Left: Technical Report -->
+            <div class="lg:col-span-5 flex flex-col gap-8">
+                <div>
+                    <div class="text-[var(--accent-indigo)] font-mono text-xs uppercase tracking-widest mb-3">Project_02 // France</div>
+                    <h2 class="text-2xl sm:text-3xl font-semibold text-white tracking-tight leading-tight mb-4">AI-Powered Administrative Workflow Automation System</h2>
+                    
+                    <h4 class="text-white font-medium text-sm mt-8 mb-2">Context</h4>
+                    <p class="text-[var(--text-secondary)] text-sm leading-relaxed">
+                        A service-based enterprise in France was facing heavy administrative overhead. Teams spent a significant amount of time processing documents, handling repetitive internal workflows, and managing client requests manually.
+                    </p>
+
+                    <h4 class="text-white font-medium text-sm mt-6 mb-2">Problem</h4>
+                    <ul class="text-[var(--text-secondary)] text-sm leading-relaxed space-y-2 list-disc pl-4">
+                        <li>High volume of repetitive administrative tasks</li>
+                        <li>Manual document processing (emails, PDFs, forms)</li>
+                        <li>Lack of structured internal workflow system</li>
+                        <li>Delays in client response handling</li>
+                    </ul>
+
+                    <h4 class="text-white font-medium text-sm mt-6 mb-2">Outcome</h4>
+                    <ul class="text-[#27C93F] text-sm leading-relaxed space-y-2 list-disc pl-4">
+                        <li>Significant reduction in manual administrative workload</li>
+                        <li>Automated classification and routing of incoming requests</li>
+                        <li>Faster client response cycles</li>
+                        <li>Standardization of internal workflows</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-[var(--text-secondary)] text-xs uppercase tracking-widest mb-3">Technical Stack</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="tech-badge">n8n</span>
+                        <span class="tech-badge">OpenAI API</span>
+                        <span class="tech-badge">OCR Engine</span>
+                        <span class="tech-badge">PostgreSQL</span>
+                        <span class="tech-badge">Vector DB</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: System Architecture Terminal -->
+            <div class="lg:col-span-7">
+                <div class="mockup-container rounded-xl p-6 sm:p-8 font-mono text-xs sm:text-sm">
+                    <div class="flex items-center gap-2 mb-8 opacity-50 border-b border-white/10 pb-4">
+                        <div class="w-3 h-3 rounded-full bg-[#FF5F56]"></div>
+                        <div class="w-3 h-3 rounded-full bg-[#FFBD2E]"></div>
+                        <div class="w-3 h-3 rounded-full bg-[#27C93F]"></div>
+                        <span class="ml-4 uppercase tracking-widest">Architecture_Topology</span>
+                    </div>
+                    
+                    <div class="flex flex-col items-center text-center space-y-3">
+                        <div class="w-full bg-white/5 border border-white/10 rounded py-3 text-white">
+                            Client Inputs (Emails / Forms / Documents)
+                        </div>
+                        <div class="text-[var(--accent-indigo)]">↓</div>
+                        
+                        <div class="w-full border border-[var(--accent-indigo)] bg-[var(--accent-indigo)]/5 rounded py-3 text-white shadow-[0_0_20px_rgba(94,106,210,0.15)]">
+                            Automation Layer (n8n Workflow Engine)
+                        </div>
+                        <div class="text-[var(--accent-indigo)]">↓</div>
+
+                        <div class="w-full bg-white/5 border border-white/10 rounded py-3 text-white">
+                            Document Processing (OCR + Parsing Layer)
+                        </div>
+                        <div class="text-[var(--accent-indigo)]">↓</div>
+
+                        <div class="w-full bg-white/5 border border-white/10 rounded py-3 text-[#27C93F]">
+                            AI Layer (LLM + RAG Knowledge Base)
+                        </div>
+                        <div class="text-[var(--accent-indigo)]">↓</div>
+
+                        <div class="w-full bg-white/5 border border-white/10 rounded py-3 text-[var(--accent-cyan)]">
+                            Task Routing System (Internal Operations)
+                        </div>
+                        <div class="text-[var(--accent-indigo)]">↓</div>
+
+                        <div class="w-full bg-white/5 border border-white/10 rounded py-3 text-white">
+                            Dashboard & Notification Interface
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- ========================================== -->
+        <!-- PROJECT 3: Infrastructure West Africa    -->
+        <!-- ========================================== -->
+        <article class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-start animate-fade-up delay-2 border-t border-white/5 pt-16">
+            
+            <!-- Left: Technical Report -->
+            <div class="lg:col-span-5 flex flex-col gap-8">
+                <div>
+                    <div class="text-[#27C93F] font-mono text-xs uppercase tracking-widest mb-3">Project_03 // West Africa</div>
+                    <h2 class="text-2xl sm:text-3xl font-semibold text-white tracking-tight leading-tight mb-4">Scalable Data Infrastructure & AI Enablement System</h2>
+                    
+                    <h4 class="text-white font-medium text-sm mt-8 mb-2">Context</h4>
+                    <p class="text-[var(--text-secondary)] text-sm leading-relaxed">
+                        Organizations in West Africa often operate without structured data infrastructure. Systems are fragmented, with limited digitalization of operational data, making AI adoption and automation extremely difficult. This system was designed as a foundational layer to enable AI-driven operations.
+                    </p>
+
+                    <h4 class="text-white font-medium text-sm mt-6 mb-2">Problem</h4>
+                    <ul class="text-[var(--text-secondary)] text-sm leading-relaxed space-y-2 list-disc pl-4">
+                        <li>Absence of structured data infrastructure</li>
+                        <li>Heavy reliance on manual processes and paper-based systems</li>
+                        <li>No unified database across operations</li>
+                        <li>Lack of readiness for AI integration</li>
+                    </ul>
+
+                    <h4 class="text-white font-medium text-sm mt-6 mb-2">Outcome</h4>
+                    <ul class="text-[#27C93F] text-sm leading-relaxed space-y-2 list-disc pl-4">
+                        <li>Creation of a centralized data infrastructure</li>
+                        <li>Transition from manual → digital workflows</li>
+                        <li>Foundation for AI integration across operations</li>
+                        <li>Improved visibility over business processes</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-[var(--text-secondary)] text-xs uppercase tracking-widest mb-3">Technical Stack</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="tech-badge">Supabase</span>
+                        <span class="tech-badge">n8n</span>
+                        <span class="tech-badge">Python</span>
+                        <span class="tech-badge">LLM API</span>
+                        <span class="tech-badge">Cloud Storage</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: System Architecture Terminal -->
+            <div class="lg:col-span-7">
+                <div class="mockup-container rounded-xl p-6 sm:p-8 font-mono text-xs sm:text-sm">
+                    <div class="flex items-center gap-2 mb-8 opacity-50 border-b border-white/10 pb-4">
+                        <div class="w-3 h-3 rounded-full bg-[#FF5F56]"></div>
+                        <div class="w-3 h-3 rounded-full bg-[#FFBD2E]"></div>
+                        <div class="w-3 h-3 rounded-full bg-[#27C93F]"></div>
+                        <span class="ml-4 uppercase tracking-widest">Architecture_Topology</span>
+                    </div>
+                    
+                    <div class="flex flex-col items-center text-center space-y-3">
+                        <div class="w-full bg-white/5 border border-white/10 rounded py-3 text-white">
+                            Operational Inputs (Manual / Excel / Legacy Systems)
+                        </div>
+                        <div class="text-[#27C93F]">↓</div>
+                        
+                        <div class="w-full bg-white/5 border border-white/10 rounded py-3 text-white">
+                            Data Normalization Layer
+                        </div>
+                        <div class="text-[#27C93F]">↓</div>
+
+                        <div class="w-full bg-white/5 border border-white/10 rounded py-3 text-[var(--accent-indigo)] font-semibold shadow-[0_0_15px_rgba(94,106,210,0.2)]">
+                            Central Data Warehouse (PostgreSQL / Supabase)
+                        </div>
+                        <div class="text-[#27C93F]">↓</div>
+
+                        <div class="w-full bg-white/5 border border-white/10 rounded py-3 text-white">
+                            ETL Pipelines (n8n + Python)
+                        </div>
+                        <div class="text-[#27C93F]">↓</div>
+
+                        <div class="w-full bg-white/5 border border-white/10 rounded py-3 text-[var(--accent-cyan)]">
+                            AI Enablement Layer (LLM + RAG Infrastructure)
+                        </div>
+                        <div class="text-[#27C93F]">↓</div>
+
+                        <div class="w-full border border-[#27C93F] bg-[#27C93F]/5 rounded py-3 text-white shadow-[0_0_20px_rgba(39,201,63,0.1)]">
+                            Business Intelligence Dashboard
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+    </section>
+
+    <!-- Final CTA Section -->
+    <section class="max-w-4xl mx-auto px-6 py-20 text-center relative z-10 border-t border-white/5">
+        <h2 class="text-3xl sm:text-5xl font-bold text-white mb-6 tracking-tighter-custom">Un système similaire pour vos opérations ?</h2>
+        <p class="text-[var(--text-secondary)] text-base sm:text-lg mb-10 max-w-xl mx-auto">
+            Discutons de vos goulots d'étranglement et concevons l'architecture technique qui va les résoudre.
+        </p>
+        <a href="#" class="btn-linear px-8 py-4 text-base w-full sm:w-auto inline-block text-center shadow-[0_0_40px_rgba(77,91,206,0.3)]">
+            Planifier une consultation technique
+        </a>
+    </section>
+
+    <!-- Minimalist Footer -->
+    <footer class="border-t border-white/5 bg-[var(--bg-color)] relative z-10">
+        <div class="max-w-7xl mx-auto px-6 py-12 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-2 font-semibold text-lg tracking-tight text-white">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+                PERWISE
+            </div>
+            <div class="flex flex-wrap justify-center gap-6 text-sm text-[var(--text-secondary)]">
+                <a href="#" class="hover:text-white transition-colors">Mentions Légales</a>
+                <a href="#" class="hover:text-white transition-colors">Politique de Confidentialité</a>
+                <a href="#" class="hover:text-white transition-colors">LinkedIn</a>
+            </div>
+            <div class="text-sm text-[var(--text-secondary)] text-center md:text-right">
+                &copy; 2026 Perwise Consulting. Solutions d'ingénierie et de technologie.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script Three.js (Optimisé, lent, non-intrusif) -->
+    <script>
+        const canvas = document.getElementById('hero-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        const isMobile = window.innerWidth < 768;
+        const sphereRadius = isMobile ? 1.4 : 2.5; 
+        camera.position.z = isMobile ? 6 : 7;
+        
+        const geometry = new THREE.IcosahedronGeometry(sphereRadius, 32); 
+        const glassMaterial = new THREE.MeshPhysicalMaterial({
+            color: 0xffffff, metalness: 0.2, roughness: 0.05, 
+            transmission: 0.95, ior: 1.6, thickness: 1.5, 
+            transparent: true, opacity: 1
+        });
+        const glassSphere = new THREE.Mesh(geometry, glassMaterial);
+        scene.add(glassSphere);
+
+        const coreGeometry = new THREE.IcosahedronGeometry(sphereRadius * 0.45, 2);
+        const coreMaterial = new THREE.MeshBasicMaterial({
+            color: 0x00E5FF, wireframe: true, transparent: true, opacity: 0.9
+        });
+        const core = new THREE.Mesh(coreGeometry, coreMaterial);
+        scene.add(core);
+
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.2); 
+        scene.add(ambientLight);
+        
+        const pointLight = new THREE.PointLight(0x00E5FF, 5, 30); 
+        scene.add(pointLight);
+
+        const directionalLight = new THREE.DirectionalLight(0x4D5BCE, 3);
+        directionalLight.position.set(5, 5, 5);
+        scene.add(directionalLight);
+
+        const positionAttribute = geometry.getAttribute('position');
+        const originalPositions = [];
+        const vertex = new THREE.Vector3();
+        for (let i = 0; i < positionAttribute.count; i++) {
+            vertex.fromBufferAttribute(positionAttribute, i);
+            originalPositions.push(vertex.clone());
+        }
+
+        let time = 0;
+        let baseOffsetY = isMobile ? -1.0 : -2.0; 
+
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.005; 
+
+            glassSphere.rotation.x += 0.0005;
+            glassSphere.rotation.y += 0.001;
+            core.rotation.x -= 0.002;
+            core.rotation.y += 0.002;
+
+            glassSphere.position.y = baseOffsetY;
+            core.position.y = baseOffsetY;
+            pointLight.position.y = baseOffsetY;
+
+            for (let i = 0; i < positionAttribute.count; i++) {
+                const v = originalPositions[i];
+                const wave = Math.sin(time + v.x * 2) * 0.1 + Math.cos(time + v.y * 2) * 0.1;
+                vertex.copy(v).normalize().multiplyScalar(sphereRadius + wave);
+                positionAttribute.setXYZ(i, vertex.x, vertex.y, vertex.z);
+            }
+            geometry.computeVertexNormals();
+            positionAttribute.needsUpdate = true;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            renderer.setSize(width, height);
+            camera.aspect = width / height;
+            
+            if (width < 768) {
+                camera.position.z = 6;
+            } else {
+                camera.position.z = 7;
+            }
+            camera.updateProjectionMatrix();
+        });
+    </script>
+</body>
+</html>
